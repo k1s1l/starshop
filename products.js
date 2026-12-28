@@ -43,11 +43,12 @@ const PRODUCTS = {
     ],
   },
 
-  /* ---------- 💎 TELEGRAM PREMIUM ---------- */
+  /* ---------- 💎 TELEGRAM PREMIUM ----------
+     badge: отметка на карточке (строку можно не писать). Цена за месяц считается сама. */
   premium: [
-    { months: 3,  price: 0, inStock: true }, // ЗАГЛУШКА: впишите цену
-    { months: 6,  price: 0, inStock: true }, // ЗАГЛУШКА: впишите цену
-    { months: 12, price: 0, inStock: true }, // ЗАГЛУШКА: впишите цену
+    { months: 3,  price: 599,  inStock: true },
+    { months: 6,  price: 799,  inStock: true },
+    { months: 12, price: 1449, inStock: true, badge: "найвигідніше" },
   ],
 
   /* ---------- 🎮 ІГРИ ТА КОДИ ----------

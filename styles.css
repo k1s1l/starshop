@@ -175,7 +175,21 @@ legend, .field label { display: block; padding: 0; margin-bottom: 10px; font-wei
 .btn-copy:disabled { visibility: hidden; }
 .total-sum.ask { font-size: 25px; line-height: 1.5; letter-spacing: -.03em; }
 
-.tall .ticket-body { height: 128px; }
+.tall { padding-top: 12px; }
+.tall .ticket-body { height: 138px; }
+.tall .t-bottom { flex-direction: column; font-size: 17px; }
+.t-bottom small { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.badge { position: absolute; left: 50%; top: -16px; padding: 4px 10px 5px; border-radius: 9px; font-weight: 800; font-size: 13px; line-height: 1.2; white-space: nowrap; color: #0a1757; background: #f4f6ff; transform: translateX(-50%); pointer-events: none; }
+@media (max-width: 480px) {
+  .tall .t-bottom { margin-inline: 5px; }
+  .t-bottom small { font-size: 12px; }
+  .badge { padding: 3px 6px 4px; font-size: 11px; }
+}
+@media (max-width: 350px) {
+  .tall .t-bottom { margin-inline: 3px; }
+  .t-bottom small { font-size: 10.5px; }
+  .badge { padding-inline: 4px; font-size: 10px; }
+}
 .tall .t-top { flex-direction: column; gap: 2px; font-size: 34px; }
 .t-top small { font: 700 15px/1.2 var(--body); letter-spacing: 0; }
 

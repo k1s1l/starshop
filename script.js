@@ -55,11 +55,11 @@ function checkUser() {
 
 /* ---------- Билеты ---------- */
 
-function ticket({ group, value, top, price, bottom, off, checked }) {
-  const below = off ? SOLD_OUT : bottom || (price ? uah(price) : "Ціна в чаті");
+function ticket({ group, value, top, price, bottom, small, badge, off, checked }) {
+  const below = off ? SOLD_OUT : bottom || (price ? uah(price) + (small ? `<small>${small}</small>` : "") : "Ціна в чаті");
   return `<label class="ticket${off ? " off" : ""}">
     <input type="radio" name="${group}" value="${value}"${checked ? " checked" : ""}${off ? " disabled" : ""}>
-    <span class="ticket-body"><span class="t-top">${top}</span><span class="t-bottom">${below}</span></span>
+    <span class="ticket-body"><span class="t-top">${top}</span><span class="t-bottom">${below}</span></span>${badge && !off ? `<span class="badge">${badge}</span>` : ""}
   </label>`;
 }
 const picked = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
@@ -139,17 +139,19 @@ const shops = {
   },
 
   premium() {
+    const perMonth = (p) => `${rateText(p.price / p.months)}${NBSP}₴`;
     const list = shown(PRODUCTS.premium);
     const first = list.find((p) => p.months === 6 && inStock(p)) || list.find(inStock);
     $("#tickets").innerHTML = list.map((p) => ticket({
-      group: "pack", value: p.months, top: `${p.months}<small>${ending(p.months)}</small>`, price: p.price, off: !inStock(p), checked: p === first,
+      group: "pack", value: p.months, top: `${p.months}<small>${ending(p.months)}</small>`, price: p.price, small: `${perMonth(p)}/міс.`, badge: p.badge, off: !inStock(p), checked: p === first,
     })).join("");
     return {
       quote() {
         const p = list.find((x) => String(x.months) === picked("pack"));
         if (!p) return { off: true, price: 0, text: "" };
         const gift = picked("who") === "подарунок" ? " (в подарунок)" : "";
-        return { price: p.price, text: `Привіт! Хочу Telegram Premium на ${p.months} ${ending(p.months)} для @${username()}${gift}. ${sumPart(p.price)}` };
+        const side = p.price ? `Ціна за місяць<b>${perMonth(p)}</b>` : "";
+        return { price: p.price, side, text: `Привіт! Хочу Telegram Premium на ${p.months} ${ending(p.months)} для @${username()}${gift}. ${sumPart(p.price)}` };
       },
       validate() { const ok = checkUser(); if (!ok) userInput.focus(); return ok; },
     };
