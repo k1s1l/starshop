@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telegram Premium на 3, 6 або 12 місяців</title>
+  <meta name="description" content="Telegram Premium собі або в подарунок. Потрібен тільки @username.">
+  <meta name="theme-color" content="#040a2c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffc640' stroke='%23ffc640' stroke-width='2' stroke-linejoin='round' d='M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Unbounded:wght@400..800&display=swap">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body data-page="premium.html">
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="burst" aria-hidden="true"></canvas>
+<header class="top" data-header></header>
+
+<main id="home">
+
+  <nav class="tabs wrap" data-tabs aria-label="Розділи магазину"></nav>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <h1><b>Telegram Premium</b> собі чи в&nbsp;подарунок</h1>
+      <p class="lead">Потрібен тільки @username отримувача. Пароль і код входу не просимо ніколи.</p>
+    </div>
+    <div class="hero-star" aria-hidden="true">
+      <div class="halo"></div>
+      <canvas id="star3d" data-shape="gem"></canvas>
+      <img class="hero-fallback" src="art-gem.webp" alt="">
+      <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+    </div>
+    <form class="calc" id="order" data-shop="premium" novalidate>
+      <fieldset>
+        <legend>На скільки</legend>
+        <div class="tickets t3 tall" id="tickets"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Для кого</legend>
+        <div class="seg">
+          <label><input type="radio" name="who" value="собі" checked><span>Собі</span></label>
+          <label><input type="radio" name="who" value="подарунок"><span>В подарунок</span></label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="username" id="userLabel">Твій @username</label>
+        <div class="at"><span aria-hidden="true">@</span>
+          <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username" aria-describedby="userMsg">
+        </div>
+        <p class="msg" id="userMsg" aria-live="polite"></p>
+      </div>
+      <div class="total">
+        <div>
+          <span class="total-label">Сума</span>
+          <output class="total-sum" id="sum"></output>
+        </div>
+        <p class="total-side" id="saving"></p>
+      </div>
+
+      <a class="btn btn-main" id="send" href="#order" target="_blank" rel="noopener">Оформити</a>
+      <button class="btn-copy" id="copy" type="button">Скопіювати текст</button>
+      <p class="calc-note" id="note" role="status">Відкриється чат із готовим текстом. Залишиться його надіслати.</p>
+    </form>
+  </section>
+
+  <section class="wrap how" id="how">
+    <h2 data-reveal>Три кроки до Premium</h2>
+    <div class="steps" data-reveal>
+      <svg class="line" viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden="true"><polyline points="26,100 360,30 693,74" vector-effect="non-scaling-stroke"/></svg>
+      <ol>
+        <li style="--y:100px"><svg class="i"><use href="#star"/></svg><h3>Обираєш</h3><p>Строк і @username отримувача.</p></li>
+        <li style="--y:30px"><svg class="i"><use href="#star"/></svg><h3>Оплачуєш</h3><p>Отримуєш реквізити в чаті й платиш карткою.</p></li>
+        <li style="--y:74px"><svg class="i"><use href="#star"/></svg><h3>Маєш Premium</h3><p>Він з'являється на вказаному акаунті.</p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-footer></footer>
+
+<noscript><p class="noscript">Для замовлення потрібен увімкнений JavaScript.</p></noscript>
+<script src="config.js?v=3"></script>
+<script src="products.js?v=3"></script>
+<script src="common.js?v=3"></script>
+<script src="script.js?v=3"></script>
+<script src="effects.js?v=3"></script>
+</body>
+</html>

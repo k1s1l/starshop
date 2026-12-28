@@ -1,30 +1,35 @@
-/* Логика магазина: цены, калькулятор, текст заказа. Цены и ник меняются в config.js */
+/* Калькуляторы разделов и текст заказа. Цены меняются в products.js, ник в config.js */
 "use strict";
 
-/* ---------- Цены ---------- */
+const form = $("#order");
+const SOLD_OUT = "Тимчасово немає";
+const uah = (n, space = NBSP) => `${fmt(n, space)}${space}₴`;
 
+/* ---------- Цены на звёзды ---------- */
+
+const S = PRODUCTS.stars;
+const starPacks = shown(S.packages);
 const tierFor = (tiers, stars) => tiers.filter((t) => stars >= t.from).pop();
 
 // Считаем в целых тысячных гривны, чтобы не ловить ошибки дробных чисел
 function priceFor(stars) {
-  const pack = SHOP.packages.find((p) => p.stars === stars);
+  const pack = starPacks.find((p) => p.stars === stars);
   if (pack) return pack.price;
-  const tier = tierFor(SHOP.customRates, stars);
+  const tier = tierFor(S.customRates, stars);
   if (!tier) return null;
-  const milli = stars * Math.round(tier.rate * 1000);
-  return Math.ceil(milli / (tier.roundTo * 1000)) * tier.roundTo;
+  return Math.ceil((stars * Math.round(tier.rate * 1000)) / (S.roundTo * 1000)) * S.roundTo;
 }
 
 // Округляем вниз, чтобы не завышать экономию
 function telegramPrice(stars) {
-  const tier = tierFor(SHOP.telegramRates, stars);
+  const tier = tierFor(S.telegramRates, stars);
   return tier ? Math.floor((stars * Math.round(tier.rate * 1000)) / 1000) : 0;
 }
 
 // Если пакет побольше стоит столько же или дешевле, подскажем его
-const betterPackage = (stars) => SHOP.packages.find((p) => p.stars > stars && p.price <= priceFor(stars));
+const betterPackage = (stars) => starPacks.find((p) => inStock(p) && p.price && p.stars > stars && p.price <= priceFor(stars));
 
-/* ---------- Проверка ника ---------- */
+/* ---------- Ник получателя ---------- */
 
 function cleanUsername(raw) {
   return raw.trim()
@@ -33,64 +38,175 @@ function cleanUsername(raw) {
     .replace(/[/?#].*$/, "");
 }
 const isUsername = (name) => /^[A-Za-z0-9_]{4,32}$/.test(name);
+const BAD_USERNAME = "Вкажи нік: 4–32 символи, лише латиниця, цифри та _";
 
-/* ---------- Билеты и полоски сравнения ---------- */
-
-document.title = `${SHOP.name}: Telegram Stars дешевше, ніж у самому Telegram`;
-
-const starIcon = '<svg class="i" aria-hidden="true"><use href="#star"/></svg>';
-const ticket = (value, top, bottom, checked) => `
-  <label class="ticket">
-    <input type="radio" name="pack" value="${value}" ${checked ? "checked" : ""}>
-    <span class="ticket-body"><span class="t-top">${top}</span><span class="t-bottom">${bottom}</span></span>
-  </label>`;
-
-$("#tickets").innerHTML =
-  SHOP.packages.map((p) => ticket(p.stars, fmt(p.stars) + starIcon, `${fmt(p.price)}${NBSP}₴`, p.stars === SHOP.defaultPackage)).join("") +
-  ticket("custom", '<span class="t-own">Своя кількість</span>', `від ${fmt(SHOP.minStars)}`, false);
-
-$("#bars").innerHTML = SHOP.packages.map((p) => {
-  const tg = telegramPrice(p.stars);
-  return `
-  <div class="row" data-reveal>
-    <div class="row-n">${fmt(p.stars)}${starIcon}</div>
-    <div class="row-bars">
-      <div class="bar us" style="--w:${Math.min(100, (p.price / tg) * 100).toFixed(2)}%"><span>${fmt(p.price)}${NBSP}₴</span></div>
-      <div class="bar tg"><span>≈${NBSP}${fmt(tg)}${NBSP}₴</span></div>
-    </div>
-    <div class="row-save">${tg > p.price ? `<small>економія</small>≈${NBSP}${fmt(tg - p.price)}${NBSP}₴` : ""}</div>
-  </div>`;
-}).join("");
-
-/* ---------- Калькулятор ---------- */
-
-const form = $("#order");
-const customInput = $("#customStars");
 const userInput = $("#username");
-const send = $("#send");
-const note = $("#note");
-const isCustom = () => form.elements.pack.value === "custom";
+const username = () => cleanUsername(userInput.value);
 
-function currentStars() {
-  return isCustom() ? Number(customInput.value.replace(/\D/g, "")) : Number(form.elements.pack.value);
+function setError(input, msgEl, text) {
+  msgEl.textContent = text;
+  input.setAttribute("aria-invalid", text ? "true" : "false");
+}
+function checkUser() {
+  const ok = isUsername(username());
+  setError(userInput, $("#userMsg"), ok ? "" : BAD_USERNAME);
+  return ok;
 }
 
-function orderText() {
-  const stars = currentStars();
-  return `Привіт! Хочу замовити ${fmt(stars, " ")}⭐ (${form.elements.who.value}) на @${cleanUsername(userInput.value)}. Сума ${fmt(priceFor(stars), " ")} ₴.`;
-}
+/* ---------- Билеты ---------- */
 
-// Плавный счётчик суммы
-let shown = 0, raf = 0, finish = 0;
+function ticket({ group, value, top, price, bottom, off, checked }) {
+  const below = off ? SOLD_OUT : bottom || (price ? uah(price) : "Ціна в чаті");
+  return `<label class="ticket${off ? " off" : ""}">
+    <input type="radio" name="${group}" value="${value}"${checked ? " checked" : ""}${off ? " disabled" : ""}>
+    <span class="ticket-body"><span class="t-top">${top}</span><span class="t-bottom">${below}</span></span>
+  </label>`;
+}
+const picked = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
+const ending = (n) => (n % 10 === 1 && n % 100 !== 11 ? "місяць" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "місяці" : "місяців");
+const sumPart = (price) => (price ? `Сума ${uah(price, " ")}.` : "Підкажіть, будь ласка, ціну.");
+
+/* ---------- Разделы ----------
+   quote() описывает текущий выбор: off = заказать нельзя, price = 0 означает «цена в чате».
+   validate() показывает ошибки в полях и возвращает, всё ли заполнено. */
+
+const shops = {
+  stars() {
+    const custom = $("#customStars");
+    const isCustom = () => picked("pack") === "custom";
+    const amount = () => (isCustom() ? Number(custom.value.replace(/\D/g, "")) : Number(picked("pack") || 0));
+    const first = starPacks.find((p) => p.stars === S.defaultPackage && inStock(p)) || starPacks.find(inStock);
+    const customOn = S.customInStock !== false;
+
+    $("#tickets").innerHTML = starPacks.map((p) => ticket({
+      group: "pack", value: p.stars, top: fmt(p.stars) + icon("star"), price: p.price, off: !inStock(p), checked: p === first,
+    })).join("") + ticket({
+      group: "pack", value: "custom", top: '<span class="t-own">Своя кількість</span>', bottom: `від ${fmt(S.minStars)}`, off: !customOn, checked: !first && customOn,
+    });
+
+    // Почему это число звёзд нельзя заказать (пустая строка = можно)
+    const problem = () => {
+      const n = amount();
+      if (n < S.minStars) return `Мінімальне замовлення: ${fmt(S.minStars)} зірок`;
+      if (starPacks.some((p) => p.stars === n && !inStock(p))) return `${fmt(n)} зірок тимчасово немає`;
+      return "";
+    };
+    const checkAmount = () => { const text = problem(); setError(custom, $("#customMsg"), text); return !text; };
+
+    custom.addEventListener("input", () => {
+      const digits = custom.value.replace(/\D/g, "").slice(0, 7);
+      custom.value = digits ? fmt(Number(digits)) : "";
+      if (!problem()) checkAmount();
+      refresh();
+    });
+    custom.addEventListener("blur", () => { if (isCustom()) checkAmount(); });
+    $("#betterDeal").addEventListener("click", (e) => {
+      const radio = form.querySelector(`input[name="pack"][value="${e.currentTarget.dataset.stars}"]`);
+      radio.checked = true;
+      radio.focus();
+      radio.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    return {
+      quote() {
+        const n = amount(), bad = problem(), price = bad ? 0 : priceFor(n), tg = telegramPrice(n);
+        const better = isCustom() && !bad ? betterPackage(n) : null;
+        const hint = $("#betterDeal");
+        $("#customField").hidden = !isCustom();
+        hint.hidden = !better;
+        if (better) {
+          hint.textContent = `Вигідніше взяти ${fmt(better.stars)} зірок за ${uah(better.price)}`;
+          hint.dataset.stars = better.stars;
+        }
+        return {
+          off: !picked("pack"), incomplete: Boolean(bad), price,
+          side: price && tg > price ? `У Telegram орієнтовно ${uah(tg)}<b>Економія ≈${NBSP}${uah(tg - price)}</b>` : "",
+          text: `Привіт! Хочу замовити ${fmt(n, " ")}⭐ (${picked("who")}) на @${username()}. ${sumPart(price)}`,
+        };
+      },
+      validate() {
+        const a = checkAmount(), u = checkUser();
+        if (!a) custom.focus(); else if (!u) userInput.focus();
+        return a && u;
+      },
+      change(e) {
+        if (e.target.name !== "pack") return;
+        if (isCustom() && !custom.value) custom.value = fmt(1500);
+        setError(custom, $("#customMsg"), "");
+        if (isCustom()) { $("#customField").hidden = false; custom.select(); }
+      },
+    };
+  },
+
+  premium() {
+    const list = shown(PRODUCTS.premium);
+    const first = list.find((p) => p.months === 6 && inStock(p)) || list.find(inStock);
+    $("#tickets").innerHTML = list.map((p) => ticket({
+      group: "pack", value: p.months, top: `${p.months}<small>${ending(p.months)}</small>`, price: p.price, off: !inStock(p), checked: p === first,
+    })).join("");
+    return {
+      quote() {
+        const p = list.find((x) => String(x.months) === picked("pack"));
+        if (!p) return { off: true, price: 0, text: "" };
+        const gift = picked("who") === "подарунок" ? " (в подарунок)" : "";
+        return { price: p.price, text: `Привіт! Хочу Telegram Premium на ${p.months} ${ending(p.months)} для @${username()}${gift}. ${sumPart(p.price)}` };
+      },
+      validate() { const ok = checkUser(); if (!ok) userInput.focus(); return ok; },
+    };
+  },
+
+  games() {
+    const list = shown(PRODUCTS.games);
+    const canBuy = (g) => inStock(g) && shown(g.items).some(inStock);
+    const start = list.find(canBuy);
+    $("#games").innerHTML = list.map((g, i) => `
+      <label class="cat${canBuy(g) ? "" : " off"}">
+        <input type="radio" name="game" value="${i}"${g === start ? " checked" : ""}${canBuy(g) ? "" : " disabled"}>
+        <span class="cat-body">${icon(g.icon)}<b>${g.name}</b><small>${canBuy(g) ? g.about : SOLD_OUT}</small></span>
+      </label>`).join("");
+
+    const game = () => list[Number(picked("game"))];
+    function showGame() {
+      const g = game();
+      if (!g) return;
+      const items = shown(g.items), first = items.find(inStock);
+      $("#gameName").innerHTML = `${icon(g.icon)}${g.name}`;
+      $("#tickets").innerHTML = items.map((x) => ticket({ group: "item", value: g.items.indexOf(x), top: x.label, price: x.price, off: !inStock(x), checked: x === first })).join("");
+      $("#regionField").hidden = !g.regions.length;
+      $("#regions").innerHTML = g.regions.map((r, i) => `<label><input type="radio" name="region" value="${i}"${i ? "" : " checked"}><span>${r}</span></label>`).join("");
+    }
+    showGame();
+    return {
+      quote() {
+        const g = game(), x = g?.items[Number(picked("item"))];
+        if (!x) return { off: true, price: 0, text: "" };
+        const region = g.regions[Number(picked("region") || 0)];
+        return { price: x.price, text: `Привіт! Хочу код ${g.name} на ${x.label}${region ? ` (регіон: ${region})` : ""}. ${sumPart(x.price)}` };
+      },
+      validate: () => true,
+      change(e) {
+        if (e.target.name !== "game") return;
+        showGame();
+        // На телефоне калькулятор ниже карточек, показываем его
+        if (innerWidth <= 1100) form.scrollIntoView({ behavior: calmMotion.matches ? "auto" : "smooth" });
+      },
+    };
+  },
+};
+
+/* ---------- Сумма, кнопки, чат ---------- */
+
+const send = $("#send"), note = $("#note"), copyBtn = $("#copy"), sumEl = $("#sum");
+
+let shownSum = 0, raf = 0, finish = 0;
 function animateSum(to) {
   cancelAnimationFrame(raf);
   clearTimeout(finish);
-  const out = $("#sum");
-  const paint = (n) => { shown = n; out.textContent = `${fmt(n)}${NBSP}₴`; };
+  const paint = (n) => { shownSum = n; sumEl.textContent = uah(n); };
   if (calmMotion.matches) return paint(to);
   // Если анимация подвисла, верная сумма всё равно появится
   finish = setTimeout(() => { cancelAnimationFrame(raf); paint(to); }, 650);
-  const from = shown, start = performance.now();
+  const from = shownSum, start = performance.now();
   (function step(now) {
     const t = Math.min(1, Math.max(0, now - start) / 550);
     paint(Math.round(from + (to - from) * (1 - (1 - t) ** 4)));
@@ -98,91 +214,53 @@ function animateSum(to) {
   })(start);
 }
 
-function setError(input, msgEl, text) {
-  msgEl.textContent = text;
-  input.setAttribute("aria-invalid", text ? "true" : "false");
+const shop = shops[form.dataset.shop]();
+let deal = null;
+
+function refresh() {
+  deal = shop.quote();
+  const ask = !deal.price && !deal.incomplete && !deal.off; // цена ещё не вписана
+  sumEl.classList.toggle("ask", ask || Boolean(deal.off));
+  if (ask || deal.off) {
+    cancelAnimationFrame(raf);
+    clearTimeout(finish);
+    shownSum = 0;
+    sumEl.textContent = deal.off ? SOLD_OUT : "Підкажемо в чаті";
+  } else animateSum(deal.price);
+  if ($("#saving")) $("#saving").innerHTML = deal.side || "";
+
+  send.textContent = deal.off ? SOLD_OUT : ask ? "Дізнатися ціну" : "Оформити";
+  send.classList.toggle("is-off", Boolean(deal.off));
+  send.setAttribute("aria-disabled", String(Boolean(deal.off)));
+  copyBtn.disabled = Boolean(deal.off);
+
+  const ready = !deal.off && !deal.incomplete && (!userInput || isUsername(username()));
+  if (deal.off) send.removeAttribute("href");
+  else send.href = ready && SHOP.telegram ? chatLink(deal.text) : "#order";
 }
 
-const starsOk = () => currentStars() >= SHOP.minStars;
-const userOk = () => isUsername(cleanUsername(userInput.value));
-
-function update() {
-  const stars = currentStars();
-  const ok = starsOk();
-  const price = ok ? priceFor(stars) : 0;
-  $("#customField").hidden = !isCustom();
-  animateSum(price);
-
-  const tg = telegramPrice(stars);
-  $("#saving").innerHTML = ok && tg > price
-    ? `У Telegram орієнтовно ${fmt(tg)}${NBSP}₴<b>Економія ≈${NBSP}${fmt(tg - price)}${NBSP}₴</b>` : "";
-
-  const better = isCustom() && ok ? betterPackage(stars) : null;
-  const hint = $("#betterDeal");
-  hint.hidden = !better;
-  if (better) {
-    hint.textContent = `Вигідніше взяти ${fmt(better.stars)} зірок за ${fmt(better.price)}${NBSP}₴`;
-    hint.dataset.stars = better.stars;
+document.addEventListener("change", (e) => {
+  if (!e.target.closest("#order, #games")) return;
+  shop.change?.(e);
+  if (e.target.name === "who" && userInput) {
+    $("#userLabel").textContent = { "собі": "Твій @username", "другу": "@username друга", "подарунок": "@username отримувача" }[e.target.value] || "@username переможця";
   }
-
-  if (ok && userOk() && SHOP.telegram) send.href = chatLink(orderText());
-  else send.href = "#order";
-}
-
-// Показывает ошибки и ставит курсор в первое неверное поле
-function validate() {
-  setError(customInput, $("#customMsg"), starsOk() ? "" : `Мінімальне замовлення: ${fmt(SHOP.minStars)} зірок`);
-  setError(userInput, $("#userMsg"), userOk() ? "" : "Вкажіть нік: 4–32 символи, лише латиниця, цифри та _");
-  if (!starsOk()) customInput.focus();
-  else if (!userOk()) userInput.focus();
-  return starsOk() && userOk();
-}
-
-form.addEventListener("change", (e) => {
-  if (e.target.name === "pack") {
-    if (isCustom() && !customInput.value) customInput.value = fmt(1500);
-    setError(customInput, $("#customMsg"), "");
-    window.starBurst?.(e.target.closest(".ticket"));
-  }
-  if (e.target.name === "who") {
-    $("#userLabel").textContent = { "собі": "Ваш @username", "другу": "@username друга" }[e.target.value] || "@username переможця";
-  }
-  update();
-  if (e.target.value === "custom") customInput.select();
+  if (["pack", "item", "game"].includes(e.target.name)) window.starBurst?.(e.target.closest("label"));
+  refresh();
 });
 
-customInput.addEventListener("input", () => {
-  const digits = customInput.value.replace(/\D/g, "").slice(0, 7);
-  customInput.value = digits ? fmt(Number(digits)) : "";
-  if (starsOk()) setError(customInput, $("#customMsg"), "");
-  update();
-});
-customInput.addEventListener("blur", () => {
-  if (isCustom() && !starsOk()) setError(customInput, $("#customMsg"), `Мінімальне замовлення: ${fmt(SHOP.minStars)} зірок`);
-});
-
-userInput.addEventListener("input", () => {
-  if (userOk()) setError(userInput, $("#userMsg"), "");
-  update();
-});
-userInput.addEventListener("blur", () => {
-  userInput.value = cleanUsername(userInput.value);
-  if (userInput.value && !userOk()) setError(userInput, $("#userMsg"), "Вкажіть нік: 4–32 символи, лише латиниця, цифри та _");
-  update();
-});
-
-$("#betterDeal").addEventListener("click", (e) => {
-  const radio = form.querySelector(`input[name="pack"][value="${e.currentTarget.dataset.stars}"]`);
-  radio.checked = true;
-  radio.focus();
-  radio.dispatchEvent(new Event("change", { bubbles: true }));
+userInput?.addEventListener("input", () => { if (isUsername(username())) checkUser(); refresh(); });
+userInput?.addEventListener("blur", () => {
+  userInput.value = username();
+  if (userInput.value) checkUser();
+  refresh();
 });
 
 send.addEventListener("click", (e) => {
-  if (!validate()) return e.preventDefault();
+  if (deal.off || !shop.validate()) return e.preventDefault();
   if (!SHOP.telegram) { e.preventDefault(); note.textContent = NO_ACCOUNT; return; }
-  update();
-  note.textContent = "Якщо текст не підставився, скопіюйте його й вставте в чат.";
+  refresh();
+  note.textContent = "Якщо текст не підставився, скопіюй його й встав у чат.";
 });
 form.addEventListener("submit", (e) => { e.preventDefault(); send.click(); });
 
@@ -197,11 +275,28 @@ async function copyText(text) {
   area.remove();
   return ok;
 }
-
-$("#copy").addEventListener("click", async () => {
-  if (!validate()) return;
-  const text = orderText();
-  note.textContent = (await copyText(text)) ? "Текст скопійовано. Вставте його в чат." : text;
+copyBtn.addEventListener("click", async () => {
+  if (deal.off || !shop.validate()) return;
+  refresh();
+  note.textContent = (await copyText(deal.text)) ? "Текст скопійовано. Встав його в чат." : deal.text;
 });
 
-update();
+/* ---------- Сравнение с Telegram: только пакеты, где у нас дешевле ---------- */
+
+if ($("#bars")) {
+  const rows = starPacks.filter((p) => inStock(p) && p.price && telegramPrice(p.stars) > p.price);
+  $("#compare").hidden = !rows.length;
+  $("#bars").innerHTML = rows.map((p) => {
+    const tg = telegramPrice(p.stars);
+    return `<div class="row" data-reveal>
+      <div class="row-n">${fmt(p.stars)}${icon("star")}</div>
+      <div class="row-bars">
+        <div class="bar us" style="--w:${((p.price / tg) * 100).toFixed(2)}%"><span>${uah(p.price)}</span></div>
+        <div class="bar tg"><span>≈${NBSP}${uah(tg)}</span></div>
+      </div>
+      <div class="row-save"><small>економія</small>≈${NBSP}${uah(tg - p.price)}</div>
+    </div>`;
+  }).join("");
+}
+
+refresh();

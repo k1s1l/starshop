@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telegram Stars: ціни та замовлення</title>
+  <meta name="description" content="Зірки, куплені через Fragment, на твій @username. Оплата карткою.">
+  <meta name="theme-color" content="#040a2c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffc640' stroke='%23ffc640' stroke-width='2' stroke-linejoin='round' d='M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Unbounded:wght@400..800&display=swap">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body data-page="stars.html">
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="burst" aria-hidden="true"></canvas>
+<header class="top" data-header></header>
+
+<main id="home">
+
+  <nav class="tabs wrap" data-tabs aria-label="Розділи магазину"></nav>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <h1><b>Telegram Stars</b> на&nbsp;твій баланс</h1>
+      <p class="lead">Чисті зірки через Fragment. Зазвичай <span class="nw">5–15 хвилин</span>, оплата карткою.</p>
+    </div>
+    <div class="hero-star" aria-hidden="true">
+      <div class="halo"></div>
+      <canvas id="star3d" data-shape="star"></canvas>
+      <img class="hero-fallback" src="art-star.webp" alt="">
+      <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+    </div>
+    <form class="calc" id="order" data-shop="stars" novalidate>
+      <fieldset>
+        <legend>Скільки зірок</legend>
+        <div class="tickets t3" id="tickets"></div>
+      </fieldset>
+      <div class="field" id="customField" hidden>
+        <label for="customStars">Своя кількість</label>
+        <input id="customStars" type="text" inputmode="numeric" autocomplete="off" maxlength="9" aria-describedby="customMsg">
+        <p class="msg" id="customMsg" aria-live="polite"></p>
+        <button class="hint" id="betterDeal" type="button" hidden></button>
+      </div>
+      <fieldset>
+        <legend>Для кого</legend>
+        <div class="seg">
+          <label><input type="radio" name="who" value="собі" checked><span>Собі</span></label>
+          <label><input type="radio" name="who" value="другу"><span>Другу</span></label>
+          <label><input type="radio" name="who" value="переможцю батлу"><span>Переможцю</span></label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="username" id="userLabel">Твій @username</label>
+        <div class="at"><span aria-hidden="true">@</span>
+          <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username" aria-describedby="userMsg">
+        </div>
+        <p class="msg" id="userMsg" aria-live="polite"></p>
+      </div>
+      <div class="total">
+        <div>
+          <span class="total-label">Сума</span>
+          <output class="total-sum" id="sum"></output>
+        </div>
+        <p class="total-side" id="saving"></p>
+      </div>
+
+      <a class="btn btn-main" id="send" href="#order" target="_blank" rel="noopener">Оформити</a>
+      <button class="btn-copy" id="copy" type="button">Скопіювати текст</button>
+      <p class="calc-note" id="note" role="status">Відкриється чат із готовим текстом. Залишиться його надіслати.</p>
+    </form>
+  </section>
+
+  <section class="wrap compare" id="compare">
+    <div class="head" data-reveal>
+      <h2>Де в нас вигідніше</h2>
+      <p>Пакети, які в нас дешевші, ніж у Telegram. Ціни Telegram орієнтовні.</p>
+    </div>
+    <div class="legend" data-reveal><span class="k-us">У нас</span><span class="k-tg">У Telegram, орієнтовно</span></div>
+    <div id="bars"></div>
+  </section>
+
+  <section class="wrap how" id="how">
+    <h2 data-reveal>Три кроки до зірок</h2>
+    <div class="steps" data-reveal>
+      <svg class="line" viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden="true"><polyline points="26,100 360,30 693,74" vector-effect="non-scaling-stroke"/></svg>
+      <ol>
+        <li style="--y:100px"><svg class="i"><use href="#star"/></svg><h3>Обираєш</h3><p>Пакет і отримувача. Текст замовлення складемо за тебе.</p></li>
+        <li style="--y:30px"><svg class="i"><use href="#star"/></svg><h3>Оплачуєш</h3><p>Отримуєш реквізити в чаті й платиш карткою.</p></li>
+        <li style="--y:74px"><svg class="i"><use href="#star"/></svg><h3>Маєш зірки</h3><p>Вони приходять на вказаний @username. Пароль не потрібен.</p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-footer></footer>
+
+<noscript><p class="noscript">Для замовлення потрібен увімкнений JavaScript.</p></noscript>
+<script src="config.js?v=3"></script>
+<script src="products.js?v=3"></script>
+<script src="common.js?v=3"></script>
+<script src="script.js?v=3"></script>
+<script src="effects.js?v=3"></script>
+</body>
+</html>
