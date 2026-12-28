@@ -114,7 +114,7 @@ h1 b { font-weight: inherit; color: var(--gold); white-space: nowrap; }
 }
 legend, .field label { display: block; padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 16px; }
 
-.tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tickets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; }
 .ticket { position: relative; cursor: pointer; transition: transform .35s var(--ease), filter .35s; }
 .ticket input, .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .ticket-body {
@@ -124,9 +124,9 @@ legend, .field label { display: block; padding: 0; margin-bottom: 10px; font-wei
   mask: radial-gradient(circle 8px at 0 60%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 60%, #0000 96%, #000) right / 51% 100% no-repeat;
 }
 .t-top, .t-bottom { display: flex; align-items: center; justify-content: center; }
-.t-top { gap: 6px; font: 700 21px/1.1 var(--display); letter-spacing: -.03em; }
-.t-top .i { color: var(--gold); font-size: 18px; }
-.t-own { font-size: 14px; line-height: 1.25; }
+.t-top { gap: 5px; font: 700 17px/1.1 var(--display); letter-spacing: -.03em; }
+.t-top .i { color: var(--gold); font-size: 15px; }
+.t-own { padding-inline: 12px; font-size: 14px; line-height: 1.25; }
 .t-bottom { margin-inline: 14px; border-top: 2px dashed rgba(255, 255, 255, .32); font-weight: 700; font-size: 16px; }
 .ticket:has(input:checked) { transform: translateY(-5px); filter: drop-shadow(0 8px 16px rgba(255, 180, 40, .5)); }
 .ticket input:checked + .ticket-body { color: var(--ink); background: linear-gradient(150deg, #fff0bf, var(--gold) 42%, var(--gold-lo)); }
@@ -192,8 +192,7 @@ main > section:not(.hero) { padding-block: 84px; }
 .steps h3 { font-size: 25px; }
 .steps p { margin-top: 10px; max-width: 19em; color: var(--mute); }
 
-/* ---------- Батлы: большой золотой билет ---------- */
-.battles { display: grid; gap: 22px; }
+/* ---------- Золотой билет ---------- */
 .gold {
   --x: calc(100% - 320px);
   display: grid; grid-template-columns: minmax(0, 1fr) 320px; color: var(--ink); border-radius: 36px;
@@ -205,9 +204,35 @@ main > section:not(.hero) { padding-block: 84px; }
 .gold-main p { max-width: 32em; margin: 18px 0 30px; font-size: 19px; font-weight: 600; }
 .gold-stub { display: flex; flex-direction: column; justify-content: center; align-items: center; margin-block: 30px; border-left: 3px dashed rgba(80, 45, 0, .4); font-weight: 700; font-size: 19px; }
 .gold-stub strong { font: 800 76px/1.1 var(--display); letter-spacing: -.06em; }
-.post { justify-self: end; width: min(100%, 500px); margin: -58px 370px 0 0; padding: 20px 24px 22px; border-radius: 24px 24px 6px 24px; background: #f4f6ff; color: #0b1545; box-shadow: 0 24px 50px -18px #01041a; position: relative; }
-.post figcaption { margin-bottom: 8px; font-size: 14px; font-weight: 700; color: #5263a8; }
-.post b { color: #1d3fd0; }
+/* Баннер на главной */
+.banner { --x: calc(100% - 400px); grid-template-columns: minmax(0, 1fr) 400px; text-decoration: none; transition: opacity .8s var(--ease), transform .5s var(--ease); }
+.banner strong { display: flex; align-items: center; gap: 18px; padding: 44px 50px; font: 700 clamp(28px, 4vw, 48px)/1.1 var(--display); letter-spacing: -.03em; }
+.banner strong .i { color: #8a4b00; }
+.banner .gold-stub { margin-block: 26px; font: 700 21px/1.2 var(--display); letter-spacing: -.02em; }
+@media (hover: hover) { .js .banner.in:hover { transform: translateY(-5px); } }
+
+/* ---------- Страница для батлов ---------- */
+.hero-b { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: none; align-items: center; padding-block: 50px 40px; }
+.hero-b h1 { font-size: clamp(33px, 5vw, 68px); }
+.hero-b .btn { max-width: 380px; margin-top: 32px; }
+.hero-b .hero-star { margin: 0 auto; }
+.back { display: inline-block; margin-bottom: 16px; padding: 10px 0; font-weight: 700; color: var(--gold-hi); text-underline-offset: 5px; }
+.mention { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 40px 80px; align-items: center; }
+.mention p { margin-top: 18px; font-size: 19px; color: #d5ddff; }
+.mention .quote { font: 600 clamp(20px, 2.300vw, 27px)/1.35 var(--display); letter-spacing: -.02em; color: var(--gold); overflow-wrap: anywhere; }
+.card { overflow: hidden; border-radius: 28px; background: #f4f6ff; color: #0b1545; box-shadow: 0 34px 80px -24px #01041a; }
+.card-pic {
+  position: relative; overflow: hidden; display: grid; justify-items: start; align-content: end; min-height: 270px; padding: 26px; color: #fff;
+  background: radial-gradient(circle at 82% 26%, rgba(255, 196, 64, .6), transparent 46%), linear-gradient(150deg, #2c55ff, #0a1a74 70%);
+}
+.card-star { position: absolute; right: -26px; top: -30px; width: 220px; height: 220px; color: var(--gold); transform: rotate(14deg); filter: drop-shadow(0 12px 26px rgba(120, 60, 0, .5)); }
+.card-pic span { position: relative; font-weight: 700; }
+.card-pic strong { position: relative; font: 700 38px/1.2 var(--display); letter-spacing: -.04em; }
+.card-pic em { position: relative; display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 8px 16px; border-radius: 12px; font: 700 20px/1.2 var(--display); color: var(--ink); background: var(--gold); }
+.card figcaption { padding: 20px 26px 22px; }
+.card figcaption p { margin: 0; font-size: 17px; color: inherit; }
+.card b { color: #1d3fd0; }
+.card small { display: block; margin-top: 12px; font-size: 14px; font-weight: 700; color: #5263a8; }
 
 /* ---------- Почему мы ---------- */
 .why { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px 90px; align-items: center; }
@@ -261,7 +286,8 @@ details p { max-width: 38em; padding: 0 44px 24px 4px; color: var(--mute); }
   .lead { margin: 16px auto 28px; font-size: 18px; }
   .calc { grid-column: auto; grid-row: auto; width: 100%; max-width: 620px; justify-self: center; }
   .why, .faq { grid-template-columns: minmax(0, 1fr); }
-  .post { margin: 0; }
+  .hero-b .btn { max-width: 420px; }
+  .mention { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {
@@ -270,7 +296,8 @@ details p { max-width: 38em; padding: 0 44px 24px 4px; color: var(--mute); }
   .calc { padding: 20px 16px; border-radius: 26px; }
   .tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ticket-body { height: 96px; }
-  .t-top { font-size: 22px; }
+  .t-top { font-size: 22px; gap: 6px; }
+  .t-top .i { font-size: 18px; }
   .t-own { font-size: 15px; }
 
   .row { grid-template-columns: 1fr auto; gap: 12px; padding: 18px 0; }
@@ -295,13 +322,19 @@ details p { max-width: 38em; padding: 0 44px 24px 4px; color: var(--mute); }
   .gold-main .btn { width: 100%; padding-inline: 14px; font-size: 16px; }
   .gold-stub { margin: 0 26px; border-left: 0; border-top: 3px dashed rgba(80, 45, 0, .4); }
   .gold-stub strong { font-size: 60px; }
-  .post { margin: 0; }
+  .banner { --y: calc(100% - 74px); grid-template-rows: auto 74px; }
+  .banner strong { justify-content: center; padding: 30px 12px 26px; font-size: 28px; }
+  .banner .gold-stub { margin: 0 26px; font-size: 18px; }
   .foot-in { flex-direction: column; text-align: center; }
 }
 
 @media (max-width: 350px) {
   .top .logo span { display: none; }
   .t-top { font-size: 18px; }
+  .t-own { font-size: 14px; }
+  .gold-main { padding: 28px 18px; }
+  .gold-main h2 { font-size: 24px; }
+  .gold-main .btn { font-size: 14px; }
   .seg span { font-size: 14px; padding: 0 4px; }
   .total { flex-direction: column; align-items: flex-start; }
   .total-side { text-align: left; }

@@ -1,26 +1,25 @@
 /* Логика магазина: цены, калькулятор, текст заказа. Цены и ник меняются в config.js */
 "use strict";
 
-const $ = (sel) => document.querySelector(sel);
-const NBSP = "\u00a0";
-const fmt = (n, space = NBSP) => String(n).replace(/\B(?=(\d{3})+$)/g, space);
-const rateText = (r) => r.toFixed(2).replace(".", ",");
-const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
 /* ---------- Цены ---------- */
+
+const tierFor = (tiers, stars) => tiers.filter((t) => stars >= t.from).pop();
 
 // Считаем в целых тысячных гривны, чтобы не ловить ошибки дробных чисел
 function priceFor(stars) {
   const pack = SHOP.packages.find((p) => p.stars === stars);
   if (pack) return pack.price;
-  const tier = SHOP.customRates.filter((t) => stars >= t.from).pop();
+  const tier = tierFor(SHOP.customRates, stars);
   if (!tier) return null;
   const milli = stars * Math.round(tier.rate * 1000);
-  return Math.ceil(milli / (SHOP.roundTo * 1000)) * SHOP.roundTo;
+  return Math.ceil(milli / (tier.roundTo * 1000)) * tier.roundTo;
 }
 
 // Округляем вниз, чтобы не завышать экономию
-const telegramPrice = (stars) => Math.floor((stars * Math.round(SHOP.telegramRate * 1000)) / 1000);
+function telegramPrice(stars) {
+  const tier = tierFor(SHOP.telegramRates, stars);
+  return tier ? Math.floor((stars * Math.round(tier.rate * 1000)) / 1000) : 0;
+}
 
 // Если пакет побольше стоит столько же или дешевле, подскажем его
 const betterPackage = (stars) => SHOP.packages.find((p) => p.stars > stars && p.price <= priceFor(stars));
@@ -35,14 +34,8 @@ function cleanUsername(raw) {
 }
 const isUsername = (name) => /^[A-Za-z0-9_]{4,32}$/.test(name);
 
-/* ---------- Подстановка настроек в страницу ---------- */
+/* ---------- Билеты и полоски сравнения ---------- */
 
-const fill = (sel, text) => document.querySelectorAll(sel).forEach((el) => { el.textContent = text; });
-fill("[data-name]", SHOP.name);
-fill("[data-sponsor]", SHOP.sponsor);
-fill("[data-tg-rate]", rateText(SHOP.telegramRate));
-fill("[data-battle-rate]", rateText(SHOP.battleRate));
-fill("[data-min]", fmt(SHOP.minStars));
 document.title = `${SHOP.name}: Telegram Stars дешевше, ніж у самому Telegram`;
 
 const starIcon = '<svg class="i" aria-hidden="true"><use href="#star"/></svg>';
@@ -65,7 +58,7 @@ $("#bars").innerHTML = SHOP.packages.map((p) => {
       <div class="bar us" style="--w:${Math.min(100, (p.price / tg) * 100).toFixed(2)}%"><span>${fmt(p.price)}${NBSP}₴</span></div>
       <div class="bar tg"><span>≈${NBSP}${fmt(tg)}${NBSP}₴</span></div>
     </div>
-    <div class="row-save"><small>економія</small>≈${NBSP}${fmt(Math.max(0, tg - p.price))}${NBSP}₴</div>
+    <div class="row-save">${tg > p.price ? `<small>економія</small>≈${NBSP}${fmt(tg - p.price)}${NBSP}₴` : ""}</div>
   </div>`;
 }).join("");
 
@@ -86,8 +79,6 @@ function orderText() {
   const stars = currentStars();
   return `Привіт! Хочу замовити ${fmt(stars, " ")}⭐ (${form.elements.who.value}) на @${cleanUsername(userInput.value)}. Сума ${fmt(priceFor(stars), " ")} ₴.`;
 }
-
-const chatLink = (text) => `https://t.me/${SHOP.telegram.replace(/^@/, "")}?text=${encodeURIComponent(text)}`;
 
 // Плавный счётчик суммы
 let shown = 0, raf = 0, finish = 0;
@@ -187,8 +178,6 @@ $("#betterDeal").addEventListener("click", (e) => {
   radio.dispatchEvent(new Event("change", { bubbles: true }));
 });
 
-const NO_ACCOUNT = "Чат ще не підключено: впишіть нік у config.js.";
-
 send.addEventListener("click", (e) => {
   if (!validate()) return e.preventDefault();
   if (!SHOP.telegram) { e.preventDefault(); note.textContent = NO_ACCOUNT; return; }
@@ -214,24 +203,5 @@ $("#copy").addEventListener("click", async () => {
   const text = orderText();
   note.textContent = (await copyText(text)) ? "Текст скопійовано. Вставте його в чат." : text;
 });
-
-/* ---------- Сотрудничество ---------- */
-
-const partner = $("#partner");
-if (SHOP.telegram) partner.href = chatLink("Привіт! Проводжу батли й хочу обговорити співпрацю: зірки переможцям і згадка спонсора призу в пості.");
-partner.addEventListener("click", (e) => {
-  if (!SHOP.telegram) { e.preventDefault(); partner.textContent = NO_ACCOUNT; }
-});
-
-/* ---------- Меню на телефоне ---------- */
-
-const burger = $(".burger");
-const toggleMenu = (open) => {
-  $("#nav").classList.toggle("open", open);
-  burger.setAttribute("aria-expanded", String(open));
-};
-burger.addEventListener("click", () => toggleMenu(burger.getAttribute("aria-expanded") !== "true"));
-$("#nav").addEventListener("click", () => toggleMenu(false));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleMenu(false); });
 
 update();
