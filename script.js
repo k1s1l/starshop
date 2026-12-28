@@ -229,7 +229,9 @@ function refresh() {
   } else animateSum(deal.price);
   if ($("#saving")) $("#saving").innerHTML = deal.side || "";
 
-  send.textContent = deal.off ? SOLD_OUT : ask ? "Дізнатися ціну" : "Оформити";
+  // Надпись меняем, только если она другая: иначе браузер теряет клик сразу после ввода ника
+  const label = deal.off ? SOLD_OUT : ask ? "Дізнатися ціну" : "Оформити";
+  if (send.textContent !== label) send.textContent = label;
   send.classList.toggle("is-off", Boolean(deal.off));
   send.setAttribute("aria-disabled", String(Boolean(deal.off)));
   copyBtn.disabled = Boolean(deal.off);
