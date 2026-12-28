@@ -20,11 +20,9 @@ function priceFor(stars) {
   return Math.ceil((stars * Math.round(tier.rate * 1000)) / (S.roundTo * 1000)) * S.roundTo;
 }
 
-// Округляем вниз, чтобы не завышать экономию
-function telegramPrice(stars) {
-  const tier = tierFor(S.telegramRates, stars);
-  return tier ? Math.floor((stars * Math.round(tier.rate * 1000)) / 1000) : 0;
-}
+// Цена Telegram на iPhone в гривнах. Без курса в config.js сравнение не показываем
+const usdToUah = (usd) => Math.round((usd || 0) * (SHOP.usdRate || 0));
+const telegramPrice = (stars) => usdToUah(S.telegramUsd[stars] || stars * S.telegramUsdPerStar);
 
 // Если пакет побольше стоит столько же или дешевле, подскажем его
 const betterPackage = (stars) => starPacks.find((p) => inStock(p) && p.price && p.stars > stars && p.price <= priceFor(stars));
@@ -120,7 +118,7 @@ const shops = {
         }
         return {
           off: !picked("pack"), incomplete: Boolean(bad), price,
-          side: price && tg > price ? `У Telegram орієнтовно ${uah(tg)}<b>Економія ≈${NBSP}${uah(tg - price)}</b>` : "",
+          side: price && tg > price ? `Telegram на iPhone, орієнтовно ${uah(tg)}<b>Економія ≈${NBSP}${uah(tg - price)}</b>` : "",
           text: `Привіт! Хочу замовити ${fmt(n, " ")}⭐ (${picked("who")}) на @${username()}. ${sumPart(price)}`,
         };
       },
@@ -283,20 +281,24 @@ copyBtn.addEventListener("click", async () => {
   note.textContent = (await copyText(deal.text)) ? "Текст скопійовано. Встав його в чат." : deal.text;
 });
 
-/* ---------- Сравнение с Telegram: только пакеты, где у нас дешевле ---------- */
+/* ---------- Сравнение с Telegram на iPhone: звёзды и Premium ---------- */
 
 if ($("#bars")) {
-  const rows = starPacks.filter((p) => inStock(p) && p.price && telegramPrice(p.stars) > p.price);
+  const rows = (form.dataset.shop === "premium"
+    ? shown(PRODUCTS.premium).map((p) => ({ price: p.price, tg: usdToUah(p.telegramUsd), label: `${p.months}<small>${ending(p.months)}</small>`, sign: "−" }))
+    : starPacks.map((p) => ({ price: p.price, tg: telegramPrice(p.stars), label: fmt(p.stars) + icon("star"), sign: `≈${NBSP}` }))
+  ).filter((row) => row.price && row.tg);
   $("#compare").hidden = !rows.length;
-  $("#bars").innerHTML = rows.map((p) => {
-    const tg = telegramPrice(p.stars);
+  $("#rateNote").textContent = `Ціни Telegram на iPhone у $, перераховані за курсом ≈${fmt(Math.round(SHOP.usdRate || 0))}${NBSP}₴/$`;
+  $("#bars").innerHTML = rows.map(({ price, tg, label, sign }) => {
+    const width = (n) => `--w:${((n / Math.max(tg, price)) * 100).toFixed(2)}%`;
     return `<div class="row" data-reveal>
-      <div class="row-n">${fmt(p.stars)}${icon("star")}</div>
+      <div class="row-n">${label}</div>
       <div class="row-bars">
-        <div class="bar us" style="--w:${((p.price / tg) * 100).toFixed(2)}%"><span>${uah(p.price)}</span></div>
-        <div class="bar tg"><span>≈${NBSP}${uah(tg)}</span></div>
+        <div class="bar us" style="${width(price)}"><span>${uah(price)}</span></div>
+        <div class="bar tg" style="${width(tg)}"><span>≈${NBSP}${uah(tg)}</span></div>
       </div>
-      <div class="row-save"><small>економія</small>≈${NBSP}${uah(tg - p.price)}</div>
+      ${tg > price ? `<div class="row-save"><small>економія</small>${sign}${uah(tg - price)}</div>` : ""}
     </div>`;
   }).join("");
 }

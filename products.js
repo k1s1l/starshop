@@ -35,20 +35,19 @@ const PRODUCTS = {
       { from: 1000, rate: 0.765 },
     ],
 
-    // Ориентировочная цена звезды в Telegram, для сравнения.
-    // Экономия показывается, только если у вас дешевле.
-    telegramRates: [
-      { from: 50,  rate: 0.86 },
-      { from: 101, rate: 0.77 },
-    ],
+    // Цены Telegram на iPhone в долларах, для сравнения. В гривны их переводит
+    // курс usdRate из config.js. Экономия показывается, только если у вас дешевле.
+    telegramUsd: { 100: 2.39, 250: 6.09, 500: 11.99, 1000: 23.99, 2500: 60.99, 5000: 119, 10000: 239 },
+    telegramUsdPerStar: 0.02399, // для остальных количеств, в том числе 50
   },
 
   /* ---------- 💎 TELEGRAM PREMIUM ----------
-     badge: отметка на карточке (строку можно не писать). Цена за месяц считается сама. */
+     badge: отметка на карточке (строку можно не писать). Цена за месяц считается сама.
+     telegramUsd: цена в Telegram на iPhone в долларах, для сравнения (курс в config.js). */
   premium: [
-    { months: 3,  price: 599,  inStock: true },
-    { months: 6,  price: 799,  inStock: true },
-    { months: 12, price: 1449, inStock: true, badge: "найвигідніше" },
+    { months: 3,  price: 599,  telegramUsd: 17.99, inStock: true },
+    { months: 6,  price: 799,  telegramUsd: 22.99, inStock: true },
+    { months: 12, price: 1449, telegramUsd: 39.99, inStock: true, badge: "найвигідніше" },
   ],
 
   /* ---------- 🎮 ІГРИ ТА КОДИ ----------
