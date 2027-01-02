@@ -35,7 +35,7 @@ docker compose --profile https up -d --build
 магазин подключается к его Docker-сети, а тот пересылает `/api/*` в магазин.
 Блок для Caddyfile того сервера и команда запуска — в `docker-compose.proxy.yml`.
 
-Проверка: `curl https://167-86-77-57.sslip.io/api/health` → `{"ok":true}`
+Проверка: `curl https://shop.167-86-77-57.sslip.io/api/health` → `{"ok":true}`
 
 Заказы хранятся в `bot/data/shop.db`.
 
