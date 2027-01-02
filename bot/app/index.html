@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StarShop · Панель</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: var(--tg-theme-secondary-bg-color, #0b1240);
+  --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #131d5c));
+  --text: var(--tg-theme-text-color, #f4f6ff);
+  --mute: var(--tg-theme-hint-color, #9aa7d9);
+  --accent: var(--tg-theme-button-color, #ffc640);
+  --accent-text: var(--tg-theme-button-text-color, #1d1300);
+  --line: color-mix(in srgb, var(--mute) 25%, transparent);
+  --good: #2fbf71; --bad: #ff6b5b; --warn: #f5a623;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); -webkit-tap-highlight-color: transparent; }
+main { padding: 12px 12px 90px; max-width: 720px; margin: 0 auto; }
+h2 { margin: 18px 4px 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
+.card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+.tabs button { position: relative; border: 0; background: none; color: var(--mute); padding: 8px 2px 10px; font: 600 11px/1.2 inherit; display: grid; gap: 2px; justify-items: center; }
+.tabs button b { font-size: 21px; font-weight: 400; }
+.tabs button[aria-current] { color: var(--accent); }
+.dot { position: absolute; top: 4px; left: 56%; min-width: 18px; padding: 1px 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; }
+.seg { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.seg button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 20px; padding: 7px 13px; font: 600 13px inherit; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.big { text-align: center; padding: 20px 14px; }
+.big small { display: block; color: var(--mute); font-size: 13px; }
+.big strong { display: block; font-size: 34px; font-weight: 700; margin: 4px 0; }
+.plus { color: var(--good); } .minus { color: var(--bad); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid .card { margin: 0; }
+.grid small { display: block; color: var(--mute); font-size: 12px; }
+.grid strong { font-size: 19px; }
+.row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border: 0; }
+.row span:last-child { font-weight: 600; white-space: nowrap; }
+.todo { display: flex; gap: 10px; }
+.todo button { flex: 1; text-align: left; }
+.order-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.order-head b { font-size: 16px; }
+.muted { color: var(--mute); font-size: 13px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: var(--line); }
+.b-claimed { background: color-mix(in srgb, var(--warn) 25%, transparent); color: var(--warn); }
+.b-paid { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.b-done { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }
+.b-rejected { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--bad); }
+.actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.btn { border: 0; border-radius: 10px; padding: 10px 14px; font: 600 14px inherit; background: var(--accent); color: var(--accent-text); }
+.btn.ghost { background: var(--line); color: var(--text); }
+.btn.danger { background: color-mix(in srgb, var(--bad) 85%, #000); color: #fff; }
+.btn.wide { width: 100%; }
+.btn:disabled { opacity: .5; }
+.link { border: 0; background: none; color: var(--accent); font: 600 13px inherit; padding: 0; text-decoration: underline; }
+form.card { display: grid; gap: 10px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--mute); }
+input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 15px inherit; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.empty { text-align: center; color: var(--mute); padding: 30px 10px; }
+.receipt { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; margin-top: 10px; background: #000; }
+.err { color: var(--bad); text-align: center; padding: 30px 14px; }
+</style>
+</head>
+<body>
+<main id="view"><p class="empty">Завантаження…</p></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="home"><b>📊</b>Огляд</button>
+  <button data-tab="orders"><b>📦</b>Замовлення</button>
+  <button data-tab="money"><b>💸</b>Фінанси</button>
+  <button data-tab="leads"><b>🤝</b>Заявки</button>
+</nav>
+<script>
+"use strict";
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const AUTH = tg?.initData || "";
+const $ = (s) => document.querySelector(s);
+const view = $("#view");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const num = (n) => Number(n).toLocaleString("uk-UA");
+const money = (kop) => `${(kop < 0 ? "−" : "")}${Math.abs(kop / 100).toLocaleString("uk-UA", { maximumFractionDigits: 2 })} ₴`;
+const date = (ms) => new Date(ms).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const haptic = (t = "light") => tg?.HapticFeedback?.impactOccurred(t);
+const what = (o) => o.kind === "stars" ? `${num(o.amount)}⭐` : `Premium ${o.amount} міс.`;
+const STATUS = { new: "чекає квитанцію", claimed: "перевір оплату", paid: "треба надіслати", done: "виконано", rejected: "оплату не знайдено" };
+const LEAD = { new: "нова", talking: "в розмові", deal: "домовились", declined: "відмова" };
+const CATS = { expense: ["Закупівля зірок", "Реклама", "Приз / NFT", "Сервер", "Комісії", "Інше"], income: ["Батли", "Реклама в каналі", "Інше"] };
+
+async function api(path, body) {
+  const r = await fetch("/api/admin/" + path, {
+    method: body ? "POST" : "GET",
+    headers: { "X-Init-Data": AUTH, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error("Відкрий панель кнопкою в боті (доступ лише для адміна).");
+  if (!r.ok) throw new Error(data.error === "gone" ? "Замовлення вже оброблено." : "Помилка. Спробуй ще раз.");
+  return data;
+}
+const toast = (t) => (tg?.showAlert ? tg.showAlert(t) : alert(t));
+
+/* ---------- Tabs ---------- */
+let tab = "home";
+const state = { period: "month", filter: "open" };
+const render = { home, orders, money: finance, leads };
+async function go(name) {
+  tab = name;
+  document.querySelectorAll("#tabs button").forEach((b) => b.toggleAttribute("aria-current", b.dataset.tab === name));
+  try { await render[name](); } catch (e) { view.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  window.scrollTo(0, 0);
+}
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { haptic(); go(b.dataset.tab); } });
+async function badges() {
+  try {
+    const s = await api("summary?period=today");
+    setDot("orders", s.waiting.check + s.waiting.send);
+    setDot("leads", s.newLeads);
+  } catch { /* ignore */ }
+}
+function setDot(name, n) {
+  const b = document.querySelector(`[data-tab="${name}"]`);
+  b.querySelector(".dot")?.remove();
+  if (n > 0) b.insertAdjacentHTML("beforeend", `<span class="dot">${n}</span>`);
+}
+
+/* ---------- Overview ---------- */
+const PERIODS = [["today", "Сьогодні"], ["week", "7 днів"], ["month", "30 днів"], ["all", "Весь час"]];
+async function home() {
+  const s = await api("summary?period=" + state.period);
+  setDot("orders", s.waiting.check + s.waiting.send); setDot("leads", s.newLeads);
+  const sign = s.net >= 0 ? "plus" : "minus";
+  view.innerHTML = `
+    <div class="seg">${PERIODS.map(([k, t]) => `<button data-p="${k}" aria-pressed="${k === state.period}">${t}</button>`).join("")}</div>
+    <div class="card big"><small>Чистими ${s.net >= 0 ? "в плюсі" : "в мінусі"}</small><strong class="${sign}">${money(s.net)}</strong>
+      <small>${num(s.orders)} замовлень · ${num(s.stars)}⭐ продано</small></div>
+    ${s.waiting.check || s.waiting.send || s.newLeads ? `<h2>Треба зробити</h2><div class="card">
+      ${s.waiting.check ? `<div class="row"><span>💰 Перевірити оплату</span><span>${s.waiting.check}</span></div>` : ""}
+      ${s.waiting.send ? `<div class="row"><span>🛒 Надіслати зірки</span><span>${s.waiting.send}</span></div>` : ""}
+      ${s.newLeads ? `<div class="row"><span>🤝 Нові заявки</span><span>${s.newLeads}</span></div>` : ""}
+    </div>` : ""}
+    <h2>Гроші</h2>
+    <div class="card">
+      <div class="row"><span>Виручка з продажів</span><span>${money(s.revenue)}</span></div>
+      <div class="row"><span>Собівартість (закупівля)</span><span class="minus">${money(-s.cost)}</span></div>
+      <div class="row"><span>Прибуток з продажів</span><span class="${s.profit >= 0 ? "plus" : "minus"}">${money(s.profit)}</span></div>
+      <div class="row"><span>Інші доходи</span><span class="plus">${money(s.income)}</span></div>
+      <div class="row"><span>Витрати</span><span class="minus">${money(-s.expenses)}</span></div>
+      <div class="row"><span><b>Разом чистими</b></span><span class="${sign}">${money(s.net)}</span></div>
+    </div>
+    ${s.noCost ? `<p class="muted">⚠️ ${s.noCost} замовл. без собівартості — впиши її в «Замовлення».</p>` : ""}
+    <p class="muted">Доходи й витрати поза магазином (батли, реклама, призи) додавай у «Фінанси».</p>`;
+  view.querySelector(".seg").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) { haptic(); state.period = b.dataset.p; home(); } });
+}
+
+/* ---------- Orders ---------- */
+const FILTERS = [["open", "В роботі"], ["claimed", "Перевірити"], ["paid", "Надіслати"], ["done", "Виконані"], ["rejected", "Без оплати"], ["", "Усі"]];
+async function orders() {
+  const { orders: list } = await api("orders?status=" + state.filter);
+  view.innerHTML = `
+    <div class="seg">${FILTERS.map(([k, t]) => `<button data-f="${k}" aria-pressed="${k === state.filter}">${t}</button>`).join("")}</div>
+    ${list.length ? list.map(orderCard).join("") : `<p class="empty">Тут порожньо 👌</p>`}`;
+  view.querySelector(".seg").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) { haptic(); state.filter = b.dataset.f; orders(); } });
+}
+function orderCard(o) {
+  const profit = o.cost != null ? o.price * 100 - o.cost : null;
+  return `<div class="card" data-id="${o.id}">
+    <div class="order-head"><b>${esc(o.code)} · ${what(o)}</b><span class="badge b-${o.status}">${STATUS[o.status] || o.status}</span></div>
+    <div>→ <a href="https://t.me/${esc(o.recipient)}" style="color:inherit">@${esc(o.recipient)}</a> · <b>${num(o.price)} ₴</b></div>
+    <div class="muted">${date(o.created_at)}${o.receipts > 1 ? ` · квитанцій: ${o.receipts}` : ""}${o.status === "done" ? ` · собівартість ${o.cost != null ? money(o.cost) : "—"}${profit != null ? ` · прибуток <span class="${profit >= 0 ? "plus" : "minus"}">${money(profit)}</span>` : ""}` : ""}</div>
+    <div class="actions">
+      ${o.status === "claimed" ? `<button class="btn" data-act="paid">✅ Оплата є</button><button class="btn danger" data-act="nopay">❌ Немає</button>` : ""}
+      ${o.status === "paid" ? `<button class="btn" data-act="done">🎁 Видано</button><button class="btn ghost" data-copy="@${esc(o.recipient)}">Скопіювати нік</button>` : ""}
+      ${o.receipt ? `<button class="link" data-receipt>Квитанція</button>` : ""}
+      ${o.status === "done" ? `<button class="link" data-cost>Змінити собівартість</button>` : ""}
+    </div>
+  </div>`;
+}
+view.addEventListener("click", async (e) => {
+  const card = e.target.closest("[data-id]");
+  if (!card || tab !== "orders") return;
+  const id = card.dataset.id;
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act) {
+    const sure = act === "nopay" ? await confirmTg("Позначити, що оплату не знайдено? Покупець побачить це на сайті.") : true;
+    if (!sure) return;
+    e.target.disabled = true;
+    try { await api(`orders/${id}/${act}`, {}); haptic("medium"); await orders(); badges(); } catch (err) { toast(err.message); e.target.disabled = false; }
+    return;
+  }
+  const copy = e.target.closest("[data-copy]");
+  if (copy) { try { await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = "Скопійовано ✓"; } catch { toast(copy.dataset.copy); } return; }
+  if (e.target.closest("[data-receipt]")) {
+    const src = `/api/admin/orders/${id}/receipt?auth=${encodeURIComponent(AUTH)}`;
+    const old = card.querySelector(".receipt");
+    if (old) return old.remove();
+    const pdfLike = /\.(pdf|heic)$/i;
+    card.insertAdjacentHTML("beforeend", `<img class="receipt" alt="Квитанція" src="${src}" onerror="this.outerHTML='<a class=&quot;link&quot; href=&quot;${src}&quot; target=&quot;_blank&quot;>Відкрити файл квитанції</a>'">`);
+    return;
+  }
+  if (e.target.closest("[data-cost]")) {
+    const v = prompt("Собівартість цього замовлення, ₴ (скільки витратив на закупівлю):");
+    if (!v) return;
+    try { await api(`orders/${id}/cost`, { cost: v }); await orders(); } catch (err) { toast(err.message); }
+  }
+});
+function confirmTg(text) {
+  return new Promise((res) => (tg?.showConfirm ? tg.showConfirm(text, res) : res(confirm(text))));
+}
+
+/* ---------- Finance ---------- */
+async function finance() {
+  const [{ entries }, { costs }] = await Promise.all([api("entries"), api("settings")]);
+  view.innerHTML = `
+    <h2>Додати запис</h2>
+    <form class="card" id="entry">
+      <div class="seg" id="etype"><button type="button" data-t="expense" aria-pressed="true">💸 Витрата</button><button type="button" data-t="income" aria-pressed="false">💰 Дохід</button></div>
+      <div class="two">
+        <label>Сума, ₴<input name="amount" inputmode="decimal" required placeholder="0"></label>
+        <label>Категорія<select name="category"></select></label>
+      </div>
+      <label>Коментар<input name="note" maxlength="200" placeholder="необов'язково"></label>
+      <button class="btn wide">Зберегти</button>
+    </form>
+    <h2>Історія</h2>
+    ${entries.length ? `<div class="card">${entries.map((x) => `<div class="row" data-entry="${x.id}">
+      <span>${esc(x.category)}${x.note ? ` <span class="muted">· ${esc(x.note)}</span>` : ""}<br><span class="muted">${date(x.at)}</span></span>
+      <span class="${x.type === "income" ? "plus" : "minus"}">${money(x.type === "income" ? x.amount : -x.amount)} <button class="link" data-del>✕</button></span>
+    </div>`).join("")}</div>` : `<p class="empty">Поки немає записів</p>`}
+    <h2>Собівартість (для підрахунку прибутку)</h2>
+    <form class="card" id="costs">
+      <label>Одна зірка, ₴ (Walt зараз ≈ 0,74)<input name="starCost" inputmode="decimal" value="${costs.starCost}"></label>
+      <div class="two">${Object.entries(costs.premiumCost).map(([m, v]) => `<label>Premium ${m} міс., ₴<input name="p${m}" inputmode="decimal" value="${v}"></label>`).join("")}</div>
+      <button class="btn wide ghost">Зберегти собівартість</button>
+      <p class="muted">Рахується для кожного замовлення в момент «Видано». Старі замовлення не змінюються.</p>
+    </form>`;
+  let type = "expense";
+  const sel = view.querySelector("[name=category]");
+  const fill = () => (sel.innerHTML = CATS[type].map((c) => `<option>${c}</option>`).join(""));
+  fill();
+  $("#etype").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    type = b.dataset.t; $("#etype").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); fill();
+  });
+  $("#entry").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try { await api("entries", { type, amount: f.get("amount"), category: f.get("category"), note: f.get("note") }); haptic("medium"); finance(); } catch (err) { toast("Перевір суму."); }
+  });
+  view.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+    if (!(await confirmTg("Видалити запис?"))) return;
+    await api(`entries/${b.closest("[data-entry]").dataset.entry}/delete`, {}); finance();
+  }));
+  $("#costs").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const premiumCost = Object.fromEntries(Object.keys(costs.premiumCost).map((m) => [m, f.get("p" + m)]));
+    try { await api("settings", { starCost: f.get("starCost"), premiumCost }); haptic("medium"); toast("Збережено"); } catch { toast("Перевір числа."); }
+  });
+}
+
+/* ---------- Leads ---------- */
+async function leads() {
+  const { leads: list } = await api("leads");
+  view.innerHTML = `<h2>Заявки на співпрацю</h2>
+    ${list.length ? list.map((l) => `<div class="card" data-lead="${l.id}">
+      <div class="order-head"><b>${esc(l.channel)}</b><span class="badge">${LEAD[l.status]}</span></div>
+      <div>Контакт: ${/^@?[A-Za-z0-9_]{4,32}$/.test(l.contact) ? `<a style="color:inherit" href="https://t.me/${esc(l.contact.replace("@", ""))}">${esc(l.contact)}</a>` : esc(l.contact)}</div>
+      ${l.subscribers ? `<div class="muted">Підписників: ${esc(l.subscribers)}</div>` : ""}
+      ${l.stars ? `<div class="muted">Зірок на приз: ${esc(l.stars)}</div>` : ""}
+      ${l.note ? `<div style="margin-top:6px">${esc(l.note)}</div>` : ""}
+      <div class="muted">${date(l.created_at)}</div>
+      <div class="seg" style="margin-top:8px">${Object.entries(LEAD).map(([k, t]) => `<button data-ls="${k}" aria-pressed="${k === l.status}">${t}</button>`).join("")}</div>
+    </div>`).join("") : `<p class="empty">Заявок поки немає. Вони приходять із форми на сторінці «Для батлів».</p>`}`;
+  view.querySelectorAll("[data-ls]").forEach((b) => b.addEventListener("click", async () => {
+    haptic(); await api(`leads/${b.closest("[data-lead]").dataset.lead}/status`, { status: b.dataset.ls }); leads(); badges();
+  }));
+}
+
+go("home");
+setInterval(badges, 60000);
+</script>
+</body>
+</html>

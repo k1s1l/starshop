@@ -1,4 +1,5 @@
 import { Telegraf } from 'telegraf';
+import { costOf, costs } from './finance.js';
 import { T } from './texts.js';
 
 const btn = (text, data) => ({ text, callback_data: data });
@@ -16,7 +17,7 @@ export function adminView(o) {
  * The bot is only the admin's inbox: orders are placed on the site, and when the buyer
  * uploads a receipt it comes here with buttons "Paid / Not found", then "Sent".
  */
-export function createBot({ token, admins, siteUrl, support, store, hours }) {
+export function createBot({ token, admins, siteUrl, support, store, hours, appUrl = '' }) {
   const bot = new Telegraf(token);
   const isAdmin = (id) => admins.includes(id);
 
@@ -45,13 +46,53 @@ export function createBot({ token, admins, siteUrl, support, store, hours }) {
     }
   }
 
+  const appKb = () => (appUrl ? kb([[{ text: T.appButton, web_app: { url: appUrl } }]]) : {});
+
+  /** The "Panel" button next to the message field, for every admin. */
+  async function setupAdminMenu() {
+    if (!appUrl) return;
+    for (const id of admins) {
+      await bot.telegram.setChatMenuButton({ chatId: id, menuButton: { type: 'web_app', text: T.appMenu, web_app: { url: appUrl } } }).catch(() => {});
+    }
+  }
+
+  async function notifyLead(lead) {
+    let ok = false;
+    for (const id of admins) {
+      try {
+        await bot.telegram.sendMessage(id, T.lead(lead), { parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...appKb() });
+        ok = true;
+      } catch (e) {
+        console.error('lead notify failed', id, e.message);
+      }
+    }
+    return ok;
+  }
+
+  /** Status change from the bot buttons or from the panel. Returns the order or null. */
+  async function changeStatus(id, action) {
+    let o = null;
+    if (action === 'paid') o = store.move(id, ['claimed'], 'paid');
+    else if (action === 'nopay') o = store.move(id, ['claimed'], 'rejected');
+    else if (action === 'done') {
+      const cur = store.get(id);
+      if (cur) o = store.finish(id, costOf(cur, costs(store)));
+    }
+    if (o) await updateAdmins(o);
+    return o;
+  }
+
   bot.start(async (ctx) => {
-    if (isAdmin(ctx.from.id)) return ctx.reply(T.adminHelp);
+    if (isAdmin(ctx.from.id)) return ctx.reply(T.adminHelp, appKb());
     return ctx.reply(T.start(hours, siteUrl, support), {
       parse_mode: 'HTML',
       link_preview_options: { is_disabled: true },
       ...(siteUrl ? kb([[{ text: T.siteButton, url: siteUrl }]]) : {}),
     });
+  });
+
+  bot.command('app', async (ctx) => {
+    if (isAdmin(ctx.from.id) && appUrl) return ctx.reply(T.adminHelp, appKb());
   });
 
   bot.command('orders', async (ctx) => {
@@ -68,11 +109,9 @@ export function createBot({ token, admins, siteUrl, support, store, hours }) {
     if (!isAdmin(ctx.from.id)) return ctx.answerCbQuery();
     const [, action, raw] = ctx.match;
     const id = Number(raw);
-    const step = { paid: [['claimed'], 'paid', '✅'], nopay: [['claimed'], 'rejected', '❌'], done: [['paid'], 'done', '🎁'] }[action];
-    const o = store.move(id, step[0], step[1]);
+    const o = await changeStatus(id, action);
     if (!o) return ctx.answerCbQuery(T.gone);
-    await ctx.answerCbQuery(step[2]);
-    await updateAdmins(o);
+    await ctx.answerCbQuery({ paid: '✅', nopay: '❌', done: '🎁' }[action]);
     // The pressed message may come from /orders (plain text, not among the stored ones).
     const msg = ctx.callbackQuery.message;
     if (msg && !JSON.parse(o.admin_msgs).some(([c, m]) => c === msg.chat.id && m === msg.message_id)) {
@@ -83,5 +122,5 @@ export function createBot({ token, admins, siteUrl, support, store, hours }) {
 
   bot.catch((err) => console.error('bot error', err));
 
-  return { bot, notifyOrder };
+  return { bot, notifyOrder, notifyLead, changeStatus, setupAdminMenu };
 }

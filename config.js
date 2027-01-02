@@ -12,6 +12,8 @@ const SHOP = {
   jar: "https://send.monobank.ua/jar/7YwpdfrniC",  // банка Monobank «StarShop»
   // true = оплата на сайте включена. Включать после установки сервера заказов.
   payOnSite: true,
+  // true = на странице «Для батлів» форма заявки (приходит в бот и панель)
+  leadsOnSite: false,
   hours: "з 10:00 до 23:00",
 
   // Название магазина (шапка, футер)
