@@ -14,7 +14,10 @@ services:
       options: { max-size: "5m", max-file: "3" }
 
   # HTTPS for the order API. The certificate comes from Let's Encrypt by itself.
+  # Its own HTTPS. Only when ports 80/443 are free: docker compose --profile https up -d
+  # If another project already holds 80/443, see docker-compose.proxy.yml instead.
   caddy:
+    profiles: ["https"]
     image: caddy:2-alpine
     restart: unless-stopped
     env_file: .env

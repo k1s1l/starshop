@@ -21,16 +21,21 @@
 После смены цен: `git pull` и `docker compose up -d --build` на сервере.
 
 ## Установка (сервер, отдельно от бота батлов)
-Нужны свободные порты 80 и 443 (бот батлов занимает только 8080).
 ```
 git clone https://github.com/k1s1l/starshop /opt/bots/starshop
 cd /opt/bots/starshop/bot
 cp .env.example .env
 nano .env        # вписать BOT_TOKEN
-docker compose up -d --build
-curl https://167-86-77-57.sslip.io/api/health     # {"ok":true}
 ```
-Обновление: `cd /opt/bots/starshop && git pull && cd bot && docker compose up -d --build`
+**А) Порты 80 и 443 свободны** — у магазина свой HTTPS:
+```
+docker compose --profile https up -d --build
+```
+**Б) Порты 80/443 занимает веб-сервер другого проекта** (например giveaway-hunter):
+магазин подключается к его Docker-сети, а тот пересылает `/api/*` в магазин.
+Блок для Caddyfile того сервера и команда запуска — в `docker-compose.proxy.yml`.
+
+Проверка: `curl https://167-86-77-57.sslip.io/api/health` → `{"ok":true}`
 
 Заказы хранятся в `bot/data/shop.db`.
 

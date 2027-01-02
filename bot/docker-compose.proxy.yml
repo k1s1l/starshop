@@ -1,0 +1,23 @@
+# Ports 80/443 already belong to another project's web server (for example giveaway-hunter).
+# The shop joins that server's Docker network, and the server forwards /api/* to it.
+#
+#   PROXY_NETWORK=<network of that web server> docker compose -f docker-compose.yml -f docker-compose.proxy.yml up -d --build
+#
+# Block to add to that server's Caddyfile (then reload it):
+#   167-86-77-57.sslip.io {
+#       handle /api/* {
+#           reverse_proxy starshop-bot:8081
+#       }
+#       respond 404
+#   }
+services:
+  bot:
+    networks:
+      default: {}
+      proxy:
+        aliases: [starshop-bot]
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?Set PROXY_NETWORK to the network of the web server that holds ports 80/443}
