@@ -1,0 +1,4 @@
+.git
+bot/node_modules
+bot/data
+bot/.env

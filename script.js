@@ -120,6 +120,7 @@ const shops = {
           off: !picked("pack"), incomplete: Boolean(bad), price,
           side: price && tg > price ? `Telegram на iPhone, орієнтовно ${uah(tg)}<b>Економія ≈${NBSP}${uah(tg - price)}</b>` : "",
           text: `Привіт! Хочу замовити ${fmt(n, " ")}⭐ (${picked("who")}) на @${username()}. ${sumPart(price)}`,
+          start: `st-${n}-${username()}`,
         };
       },
       validate() {
@@ -149,7 +150,7 @@ const shops = {
         if (!p) return { off: true, price: 0, text: "" };
         const gift = picked("who") === "подарунок" ? " (в подарунок)" : "";
         const side = p.price ? `Ціна за місяць<b>${perMonth(p)}</b>` : "";
-        return { price: p.price, side, text: `Привіт! Хочу Telegram Premium на ${p.months} ${ending(p.months)} для @${username()}${gift}. ${sumPart(p.price)}` };
+        return { price: p.price, side, start: `pr-${p.months}-${username()}`, text: `Привіт! Хочу Telegram Premium на ${p.months} ${ending(p.months)} для @${username()}${gift}. ${sumPart(p.price)}` };
       },
       validate() { const ok = checkUser(); if (!ok) userInput.focus(); return ok; },
     };
@@ -238,7 +239,7 @@ function refresh() {
 
   const ready = !deal.off && !deal.incomplete && (!userInput || isUsername(username()));
   if (deal.off) send.removeAttribute("href");
-  else send.href = ready && SHOP.telegram ? chatLink(deal.text) : "#order";
+  else send.href = !ready ? "#order" : botLink(deal) || (SHOP.telegram ? chatLink(deal.text) : "#order");
 }
 
 document.addEventListener("change", (e) => {
@@ -260,9 +261,9 @@ userInput?.addEventListener("blur", () => {
 
 send.addEventListener("click", (e) => {
   if (deal.off || !shop.validate()) return e.preventDefault();
-  if (!SHOP.telegram) { e.preventDefault(); note.textContent = NO_ACCOUNT; return; }
+  if (!SHOP.telegram && !botLink(deal)) { e.preventDefault(); note.textContent = NO_ACCOUNT; return; }
   refresh();
-  note.textContent = "Якщо текст не підставився, скопіюй його й встав у чат.";
+  note.textContent = botLink(deal) ? "Відкриється бот із твоїм замовленням. Натисни «Почати»." : "Якщо текст не підставився, скопіюй його й встав у чат.";
 });
 form.addEventListener("submit", (e) => { e.preventDefault(); send.click(); });
 
