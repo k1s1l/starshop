@@ -29,8 +29,15 @@ const SECTIONS = [
   ["stars.html", "Зірки", "star"],
   ["premium.html", "Premium", "gem"],
   ["games.html", "Ігри та коди", "gamepad"],
-];
+].filter(([href]) => href !== "games.html" || SHOP.games !== false);
 const here = document.body.dataset.page || "";
+
+// Раздел игр выключен в config.js: убираем карточку на главной, а прямую ссылку ведём на главную.
+if (SHOP.games === false) {
+  if (here === "games.html") location.replace("index.html");
+  document.querySelector(".door-games")?.remove();
+  document.querySelector(".doors")?.classList.add("two");
+}
 const current = (href) => (href === here ? ' aria-current="page"' : "");
 
 $("[data-header]").innerHTML = `
