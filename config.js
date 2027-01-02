@@ -11,7 +11,7 @@ const SHOP = {
   api: "https://shop.167-86-77-57.sslip.io",  // адрес сервера заказов
   jar: "https://send.monobank.ua/jar/7YwpdfrniC",  // банка Monobank «StarShop»
   // true = оплата на сайте включена. Включать после установки сервера заказов.
-  payOnSite: false,
+  payOnSite: true,
   hours: "з 10:00 до 23:00",
 
   // Название магазина (шапка, футер)
