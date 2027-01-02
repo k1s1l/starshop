@@ -8,6 +8,24 @@ services:
     volumes:
       - ./data:/data
     restart: unless-stopped
+    # No published port: only caddy (HTTPS) reaches the API.
     logging:
       driver: json-file
       options: { max-size: "5m", max-file: "3" }
+
+  # HTTPS for the order API. The certificate comes from Let's Encrypt by itself.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - bot
+
+volumes:
+  caddy-data:

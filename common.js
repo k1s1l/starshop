@@ -86,8 +86,8 @@ $$("[data-from]").forEach((el) => {
 /* ---------- Ссылки в чат ---------- */
 
 const NO_ACCOUNT = "Чат ще не підключено: впиши нік у config.js.";
-// Бот открывается с готовым заказом: ?start=st-1000-nick (звёзды) или pr-6-nick (Premium)
-const botLink = (deal) => (SHOP.bot && deal?.start && /^[a-z]{2}-\d{1,7}-[A-Za-z0-9_]{4,32}$/.test(deal.start) ? `https://t.me/${SHOP.bot.replace(/^@/, "")}?start=${deal.start}` : "");
+// Оплата прямо на сайте (checkout.js), если в config.js заполнены api и jar
+const onSite = () => Boolean(SHOP.api && SHOP.jar);
 const chatLink = (text) => `https://t.me/${SHOP.telegram.replace(/^@/, "")}?text=${encodeURIComponent(text)}`;
 
 $$("[data-partner]").forEach((link) => {

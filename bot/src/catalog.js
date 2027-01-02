@@ -52,9 +52,3 @@ export function cleanUsername(raw) {
 }
 export const isUsername = (name) => /^[A-Za-z0-9_]{4,32}$/.test(name);
 
-/** Site link payload: st-1000-ivan_k (stars) or pr-6-ivan_k (Premium); the username is optional. */
-export function parsePayload(payload) {
-  const m = /^(st|pr)-(\d{1,7})(?:-([A-Za-z0-9_]{4,32}))?$/.exec(String(payload || ''));
-  if (!m) return null;
-  return { kind: m[1] === 'st' ? 'stars' : 'premium', amount: Number(m[2]), recipient: m[3] ?? null };
-}
