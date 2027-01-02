@@ -67,8 +67,10 @@
       ${note ? `<p class="pay-alert">${note}</p>` : ""}
       <ol class="pay-steps">
         <li><span>Переведи рівно <b>${uah(o.price)}</b> на банку Monobank</span>
-          <a class="btn btn-main" href="${esc(SHOP.jar)}" target="_blank" rel="noopener">Відкрити банку</a></li>
-        <li><span>У коментарі до переказу напиши код</span>
+          <a class="btn btn-main" href="${esc(SHOP.jar)}" target="_blank" rel="noopener">Відкрити банку</a>
+          ${SHOP.jarCard ? `<span class="pay-or">або переказ на картку банки з будь-якого банку:</span>
+          <button class="pay-copy pay-card" type="button" data-copy="${esc(SHOP.jarCard.replace(/\s/g, ""))}">${esc(SHOP.jarCard)} <small>скопіювати</small></button>` : ""}</li>
+        <li><span>У коментарі до переказу напиши код (якщо банк дозволяє)</span>
           <button class="pay-copy" type="button" data-copy="${esc(o.code)}">${esc(o.code)} <small>скопіювати</small></button></li>
         <li><span>Прикріпи квитанцію: скріншот або PDF</span>
           <label class="pay-file"><input type="file" id="receipt" accept="image/*,application/pdf"><b id="fileName">Обрати файл</b></label>

@@ -87,7 +87,7 @@ $$("[data-from]").forEach((el) => {
 
 const NO_ACCOUNT = "Чат ще не підключено: впиши нік у config.js.";
 // Оплата прямо на сайте (checkout.js), если в config.js заполнены api и jar
-const onSite = () => Boolean(SHOP.api && SHOP.jar);
+const onSite = () => Boolean(SHOP.payOnSite && SHOP.api && SHOP.jar);
 const chatLink = (text) => `https://t.me/${SHOP.telegram.replace(/^@/, "")}?text=${encodeURIComponent(text)}`;
 
 $$("[data-partner]").forEach((link) => {

@@ -502,6 +502,8 @@ details p { max-width: 38em; padding: 0 44px 24px 4px; color: var(--mute); }
 .pay-steps .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
 .pay-steps .btn:disabled::after { display: none; }
 .pay-copy { justify-self: start; min-height: 48px; padding: 8px 16px; border: 1px dashed var(--gold); border-radius: 14px; color: var(--gold-hi); background: var(--field); font: 700 20px/1 var(--display); letter-spacing: .05em; cursor: pointer; }
+.pay-or { font-size: 14px !important; color: var(--mute); }
+.pay-card { font-size: 17px; letter-spacing: .03em; }
 .pay-copy small { margin-left: 8px; font: 600 13px var(--body); letter-spacing: 0; color: var(--mute); }
 .pay-file { position: relative; display: flex; align-items: center; min-height: 52px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); cursor: pointer; }
 .pay-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
